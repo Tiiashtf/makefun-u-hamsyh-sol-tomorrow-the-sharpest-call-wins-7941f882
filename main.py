@@ -25,6 +25,18 @@ OUTPUT_DIR = Path("/output")
 OUTPUT_FILE = OUTPUT_DIR / "entry.txt"
 
 
+def sentence_count(text: str) -> int:
+    """Count sentences: a terminator (. ! ?) ends one, unless it is a
+    decimal point inside a number such as 62.35 (followed by a digit)."""
+    count = 0
+    for i, char in enumerate(text):
+        if char in ".!?":
+            nxt = text[i + 1] if i + 1 < len(text) else " "
+            if not nxt.isdigit():
+                count += 1
+    return count
+
+
 def clear_directory(directory: Path) -> None:
     """Remove only the files inside the directory, never the directory.
 
@@ -49,6 +61,9 @@ def main() -> None:
     text = CALL.strip()
     if not 1 <= len(text) <= 300:
         raise ValueError(f"entry must be 1-300 chars, got {len(text)}")
+    sentences = sentence_count(text)
+    if not 1 <= sentences <= 2:
+        raise ValueError(f"entry must be 1-2 sentences, got {sentences}")
     OUTPUT_FILE.write_text(text, encoding="utf-8")
 
 
